@@ -8,6 +8,25 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Building2 } from "lucide-react";
+import { z } from "zod";
+
+const loginSchema = z.object({
+  email: z.string()
+    .trim()
+    .email({ message: "Invalid email address" })
+    .max(255, { message: "Email too long" }),
+  password: z.string()
+    .min(6, { message: "Password must be at least 6 characters" })
+    .max(128, { message: "Password too long" })
+});
+
+const signupSchema = loginSchema.extend({
+  fullName: z.string()
+    .trim()
+    .min(1, { message: "Name is required" })
+    .max(100, { message: "Name too long" })
+    .regex(/^[a-zA-Z\s'-]+$/, { message: "Invalid characters in name" })
+});
 
 const Auth = () => {
   const navigate = useNavigate();
@@ -31,9 +50,12 @@ const Auth = () => {
     setLoading(true);
     
     try {
+      // Validate inputs
+      const validated = loginSchema.parse({ email, password });
+      
       const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+        email: validated.email,
+        password: validated.password,
       });
 
       if (error) throw error;
@@ -41,7 +63,11 @@ const Auth = () => {
       toast.success("Login successful!");
       navigate("/dashboard");
     } catch (error: any) {
-      toast.error(error.message || "Login failed");
+      if (error instanceof z.ZodError) {
+        toast.error(error.errors[0].message);
+      } else {
+        toast.error(error.message || "Login failed");
+      }
     } finally {
       setLoading(false);
     }
@@ -52,13 +78,16 @@ const Auth = () => {
     setLoading(true);
     
     try {
+      // Validate inputs
+      const validated = signupSchema.parse({ email, password, fullName });
+      
       const { error } = await supabase.auth.signUp({
-        email,
-        password,
+        email: validated.email,
+        password: validated.password,
         options: {
           emailRedirectTo: `${window.location.origin}/dashboard`,
           data: {
-            full_name: fullName,
+            full_name: validated.fullName,
           }
         }
       });
@@ -68,7 +97,11 @@ const Auth = () => {
       toast.success("Account created successfully!");
       navigate("/dashboard");
     } catch (error: any) {
-      toast.error(error.message || "Signup failed");
+      if (error instanceof z.ZodError) {
+        toast.error(error.errors[0].message);
+      } else {
+        toast.error(error.message || "Signup failed");
+      }
     } finally {
       setLoading(false);
     }
