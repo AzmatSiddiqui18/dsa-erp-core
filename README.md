@@ -1,5 +1,11 @@
 <div align="center">
 
+<img src="./assets/dsa-erp-core-banner.svg" alt="DSA ERP Core project banner" width="100%"/>
+
+</div>
+
+<div align="center">
+
 # DSA ERP Core
 
 **An ERP-style dashboard connecting business workflows with data-structure concepts.**
