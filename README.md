@@ -16,6 +16,12 @@
 
 </div>
 
+## Local preview
+
+![DSA ERP sign-in screen](./screenshots/homepage.png)
+
+This capture verifies the frontend renders locally. It uses placeholder Supabase settings only; authentication and database-backed workflows require a configured Supabase project.
+
 ## Modules
 
 | Module | Main workflow |
