@@ -1,125 +1,71 @@
-# Enterprise ERP Core — Data Structures in a Business Application
+<div align="center">
 
-A role-aware ERP-style web application that organizes inventory, employee hierarchy and financial transactions into three operational modules. The project uses Supabase for authentication and persistence, while instrumenting selected data-structure operations and displaying their execution records in a live proof panel.
+# DSA ERP Core
+
+**An ERP-style dashboard connecting business workflows with data-structure concepts.**
+
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](https://vite.dev/) [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
+
+<img src="https://skillicons.dev/icons?i=react,ts,vite,tailwind,supabase,postgres" alt="React, TypeScript, Vite, Tailwind CSS, Supabase and PostgreSQL" />
+
+</div>
 
 ## Modules
 
-### Dashboard
-- KPI cards for inventory, employee and transaction counts.
-- Low-stock summary.
-- Navigation into Inventory, HR and Finance.
-- DSA execution proof panel with recent operation logs and timing metadata.
-
-### Inventory management
-- Inventory records with SKU, category, price, stock and reorder threshold.
-- Prefix search across item name, SKU and category.
-- Low-stock urgency ranking.
-- Operation metadata written to the `dsa_logs` table.
-
-### Human resources
-- Employee records with manager relationships.
-- Hierarchical reporting model and DFS-oriented aggregation.
-- Role-aware navigation and data access.
-
-### Finance & ledger
-- Transaction list and summary totals.
-- A manually implemented **Fenwick Tree (Binary Indexed Tree)** for cumulative-sum queries.
-- O(log n) point updates and prefix-sum queries.
-- Execution timing logged for the proof panel.
-
-## Data structures and implementation notes
-
-The project exposes seven algorithm concepts in its DSA proof panel:
-
-| Concept | Intended application |
+| Module | Main workflow |
 |---|---|
-| HashMap | Inventory/order lookup |
-| Trie | Prefix-search concept |
-| Min-Heap | Reorder-priority concept |
-| DFS | Employee hierarchy traversal |
-| Fenwick Tree | Transaction cumulative sums |
-| Topological Sort | Dependency ordering concept |
-| Union-Find | Group/department connectivity concept |
+| Dashboard | KPIs, low-stock summary and DSA operation log |
+| Inventory | SKU catalogue, prefix filtering and reorder view |
+| HR | Employee records and reporting hierarchy |
+| Finance | Transaction ledger and cumulative totals |
 
-**Implementation precision:** the Finance module contains an explicit Fenwick Tree implementation. In the current Inventory code, the operation labelled Trie search is implemented as an array prefix filter using `startsWith`, and the reorder-priority operation sorts the filtered list rather than using a heap data structure. The proof panel is an instrumentation/teaching surface; labels should not be mistaken for a claim that every listed structure is fully implemented as a dedicated data structure.
+## Data structures
 
-## Stack
-
-- React 18 + TypeScript
-- Vite
-- Tailwind CSS + shadcn/ui
-- React Router
-- TanStack Query
-- Supabase PostgreSQL, Auth and Realtime
-- Lucide icons
-
-## Data model
-
-The generated Supabase types include these core tables:
-
-- `profiles`, `user_roles`
-- `departments`, `employees`
-- `warehouses`, `inventory_items`
-- `orders`
-- `accounts`, `transactions`
-- `dsa_logs`
-
-Roles include `admin`, `hr_manager`, `inventory_manager`, `finance_manager` and `employee`. Access-control policies should be reviewed in the Supabase project before deploying with real data.
+- **Fenwick Tree:** implemented for point updates and prefix-sum queries in Finance.
+- **DFS:** used for employee hierarchy traversal.
+- Other labels in the proof panel are teaching/instrumentation concepts; not every label maps to a dedicated implementation. Inventory prefix filtering uses startsWith, and reorder ranking uses sorting.
 
 ## Run locally
 
-### Requirements
+**Requirements:** Node.js 18+, npm, Supabase project.
 
-- Node.js 18+
-- npm
-- A Supabase project
-
-```bash
+~~~bash
 git clone https://github.com/AzmatSiddiqui18/dsa-erp-core.git
 cd dsa-erp-core
 npm install
-```
+~~~
 
-Configure the local environment using your own Supabase project URL and public anon key. Keep service-role keys server-side and never commit secrets.
+Create **.env.local**:
 
-```env
+~~~env
 VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-VITE_SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
-```
+VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+~~~
 
-Start the app:
+Run **supabase/schema.sql** in the Supabase SQL Editor, then:
 
-```bash
+~~~bash
 npm run dev
-```
+npm run build
+npm run lint
+~~~
 
-## Routes
+Open http://localhost:5173.
 
-| Route | Module |
-|---|---|
-| `/auth` | Authentication |
-| `/` and `/dashboard` | ERP dashboard |
-| `/inventory` | Inventory and reorder ranking |
-| `/hr` | Employee hierarchy |
-| `/finance` | Transactions and Fenwick Tree totals |
+## Project layout
 
-## Repository map
-
-```text
+~~~text
 src/
-├── components/
-│   ├── DSAProofPanel.tsx
-│   └── SeedDataButton.tsx
-├── pages/
-│   ├── Dashboard.tsx
-│   ├── Inventory.tsx
-│   ├── HR.tsx
-│   └── Finance.tsx
-├── integrations/supabase/   # Supabase client and generated database types
-├── hooks/                   # Auth and role hooks
-└── App.tsx                  # Providers and routes
-```
+├── components/       # Dashboard widgets and DSA proof panel
+├── hooks/            # Authentication and role hooks
+├── integrations/     # Supabase client and generated types
+└── pages/            # Dashboard, Inventory, HR and Finance
+supabase/
+└── schema.sql        # Database schema and policies
+~~~
 
-## Engineering focus
+## Deploy
 
-This project is most useful as a demonstration of connecting core CS concepts to business workflows: hierarchy traversal in HR, prefix filtering and reorder ranking in inventory, cumulative queries in finance, and observability for algorithm operations.
+The Vite frontend can be deployed to Vercel. Set the two Vite variables and configure the matching Supabase project/schema separately.
+
+**Before production:** review Supabase Row Level Security policies and role permissions. Use demo data until authorization has been audited.
